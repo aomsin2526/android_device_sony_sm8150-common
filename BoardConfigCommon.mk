@@ -66,6 +66,11 @@ TARGET_KERNEL_SOURCE := kernel/sony/sm8150
 
 BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 
+# UART
+#BOARD_KERNEL_CMDLINE += earlycon=msm_geni_serial,0xa90000
+#BOARD_KERNEL_CMDLINE += console=ttyMSM0,115200,n8 androidboot.console=ttyMSM0
+#BOARD_KERNEL_CMDLINE += ignore_loglevel loglevel=8 printk.time=1
+
 # Kernel modules
 BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(COMMON_PATH)/modules.blocklist
 BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell cat $(COMMON_PATH)/modules.load))
@@ -193,6 +198,7 @@ ENABLE_VENDOR_RIL_SERVICE := true
 VENDOR_SECURITY_PATCH := 2021-10-01
 
 # Sepolicy
+include device/lineage/sepolicy/libion/sepolicy.mk
 include device/qcom/sepolicy_vndr/SEPolicy.mk
 include device/lineage/sepolicy/libperfmgr/sepolicy.mk
 include hardware/sony/sepolicy/qti/SEPolicy.mk

@@ -230,10 +230,6 @@ PRODUCT_PACKAGES += \
     ueventd.qcom.rc \
     ueventd.sony.rc
 
-# Configstore
-PRODUCT_PACKAGES += \
-	disable_configstore
-
 # Display
 PRODUCT_PACKAGES += \
     android.hardware.graphics.composer@2.4-service \
@@ -341,6 +337,7 @@ PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
     hardware/google/interfaces \
     hardware/google/pixel \
+    hardware/google/pixel/power-libperfmgr \
     hardware/lineage/interfaces/power-libperfmgr \
     hardware/qcom-caf/common/libqti-perfd-client \
     hardware/sony
@@ -427,3 +424,6 @@ PRODUCT_COPY_FILES += \
 # XperiaParts
 PRODUCT_PACKAGES += \
     XperiaParts
+
+# ION
+$(call soong_config_set_bool,libion,legacy_impl,true)

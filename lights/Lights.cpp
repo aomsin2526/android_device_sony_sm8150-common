@@ -41,8 +41,13 @@ static const std::string led_paths[]{
     { .id = (int32_t)light, .type = light, .ordinal = 0 }
 
 // List of supported lights
-const static std::vector<HwLight> kAvailableLights = {AutoHwLight(LightType::BATTERY),
-                                                      AutoHwLight(LightType::NOTIFICATIONS)};
+const static std::vector<HwLight> kAvailableLights = {
+    AutoHwLight(LightType::BATTERY),
+    AutoHwLight(LightType::NOTIFICATIONS),
+    AutoHwLight(LightType::ATTENTION),
+    AutoHwLight(LightType::MICROPHONE),
+    AutoHwLight(LightType::CAMERA),
+};
 
 Lights::Lights() {
     for (int i = 0; i < NUM_LIGHTS; i++)
@@ -50,24 +55,60 @@ Lights::Lights() {
 }
 
 // AIDL methods
-ndk::ScopedAStatus Lights::setLightState(int32_t id, const HwLightState& state) {
+ndk::ScopedAStatus Lights::setLightState(
+        int32_t id, const HwLightState& state) {
+
     LightType type = static_cast<LightType>(id);
+
+    std::lock_guard<std::mutex> lock(mLightMutex);
+
     switch (type) {
+
         case LightType::BATTERY:
             mBattery = state;
             break;
+
         case LightType::NOTIFICATIONS:
             mNotification = state;
             break;
-        default:
-            return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
+
+        case LightType::ATTENTION:
+            mAttention = state;
             break;
+
+        case LightType::MICROPHONE:
+            mMicrophone = state;
+            break;
+
+        case LightType::CAMERA:
+            mCamera = state;
+            break;
+
+        default:
+            return ndk::ScopedAStatus::fromExceptionCode(
+                EX_UNSUPPORTED_OPERATION);
     }
 
-    if (IsLit(mBattery.color))
-        setSpeakerLightLocked(mBattery);
-    else
-        setSpeakerLightLocked(mNotification);
+    // Match LineageOS priority arbitration.
+    HwLightState activeState{};
+
+    if (IsLit(mCamera.color)) {
+        activeState = mCamera;
+    }
+    else if (IsLit(mMicrophone.color)) {
+        activeState = mMicrophone;
+    }
+    else if (IsLit(mNotification.color)) {
+        activeState = mNotification;
+    }
+    else if (IsLit(mAttention.color)) {
+        activeState = mAttention;
+    }
+    else if (IsLit(mBattery.color)) {
+        activeState = mBattery;
+    }
+
+    setSpeakerLightLocked(activeState);
 
     return ndk::ScopedAStatus::ok();
 }

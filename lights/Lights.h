@@ -17,6 +17,8 @@
 
 #pragma once
 
+#include <mutex>
+
 #include <aidl/android/hardware/light/BnLights.h>
 
 namespace aidl {
@@ -49,8 +51,14 @@ class Lights : public BnLights {
     uint32_t ReadIntFromFile(const std::string& path, uint32_t defaultValue);
     bool WriteToFile(const std::string& path, uint32_t content);
 
-    HwLightState mNotification;
-    HwLightState mBattery;
+  private:
+    std::mutex mLightMutex;
+
+    HwLightState mNotification{};
+    HwLightState mBattery{};
+    HwLightState mAttention{};
+    HwLightState mMicrophone{};
+    HwLightState mCamera{};
 
     uint32_t mMaxBrightness[NUM_LIGHTS];
 };

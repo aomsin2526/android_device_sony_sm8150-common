@@ -7,6 +7,8 @@ if [ "$model" == "" ]; then
     model=$(strings /dev/block/by-name/LTALabel | grep -m 1 -oE '(SO-01M|SOV41|901SO|SO-03L|SOV40|802SO)') 2> /dev/null
 fi
 
+model="J9210"
+
 case "$model" in
     "J9110" | "J9150" | "J9180" | "J9210" | "J9260")
         setprop vendor.radio.hardware.sku ds;;
